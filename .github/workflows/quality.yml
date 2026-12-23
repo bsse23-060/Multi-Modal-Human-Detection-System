@@ -19,4 +19,5 @@ jobs:
           node-version: '22'
       - run: node --check docs/app.mjs
       - run: node --check docs/engine.mjs
+      - run: node --test tests/engine.test.mjs
       - run: python -m unittest discover -s tests

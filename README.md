@@ -148,3 +148,9 @@ If TensorFlow prints warnings during startup, they are usually informational and
 
 
 Videos now stop at end of file; ESC exits and SPACE pauses only video. The desktop requires its original Python 3.11/GUI/model dependencies and is not deployed on the web.
+
+### Quality note (December 2026)
+
+The matching game includes all eight recognized gesture labels and avoids consecutive duplicate targets; restart clears the synthetic state. Unit checks cover the complete lookup and target selection. Actual camera accuracy and hardware-dependent inference remain local validation tasks, not claims about this browser demo.
+
+Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.

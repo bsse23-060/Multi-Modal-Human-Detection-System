@@ -1,0 +1,52 @@
+"""Optional end-to-end smoke: pip install playwright; playwright install chromium.
+Run this script from any directory. Uses a temporary loopback server only.
+Set PLAYWRIGHT_CHANNEL=chrome to use an installed Chrome browser.
+"""
+from pathlib import Path
+import functools
+import http.server
+import os
+import threading
+from playwright.sync_api import sync_playwright, expect
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+def run():
+    docs = Path(__file__).resolve().parents[1] / 'docs'
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(QuietHandler, directory=str(docs)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            launch = {'headless': True}
+            if os.getenv('PLAYWRIGHT_CHANNEL'):
+                launch['channel'] = os.environ['PLAYWRIGHT_CHANNEL']
+            browser = p.chromium.launch(**launch)
+            page = browser.new_page(viewport={'width': 390, 'height': 844})
+            errors = []
+            page.on('pageerror', lambda exc: errors.append(str(exc)))
+            page.goto(f'http://127.0.0.1:{server.server_port}/')
+            patterns={'Fist':'00000','One':'01000','Peace':'01100','Three':'01110','Four':'01111','Open Hand':'11111','Pinky':'00001','Thumbs Up':'10000'}
+            target=page.locator('#target').inner_text()
+            for i,value in enumerate(patterns[target]):
+                page.locator(f'[data-i="{i}"]').set_checked(value=='1')
+            page.locator('#submit').click()
+            expect(page.locator('#score')).to_have_text('Score: 1')
+            assert page.locator('#target').inner_text()!=target
+            page.locator('#submit').click()
+            expect(page.locator('#score')).to_have_text('Score: 1')
+            page.locator('[data-i="0"]').set_checked(True)
+            page.locator('#restart').click()
+            expect(page.locator('#score')).to_have_text('Score: 0')
+            assert page.locator('input:checked').count()==0
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            assert not errors, errors
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+
+if __name__ == '__main__':
+    run()
+    print('Mobile browser smoke passed')
