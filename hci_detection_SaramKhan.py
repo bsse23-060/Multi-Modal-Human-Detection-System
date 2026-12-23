@@ -16,6 +16,7 @@ import numpy as np
 import time
 import random
 import collections
+from pathlib import Path
 from deepface import DeepFace
 
 # ──────────────────────────────────────────────
@@ -51,23 +52,31 @@ def get_input_source():
     if choice == "1":
         cap = cv2.VideoCapture(0)
         if not cap.isOpened():
+            cap.release()
             print("[ERROR] Cannot open webcam. Check connection.")
             return None, None, None
         return cap, "webcam", None
 
     elif choice == "2":
         path = input("Enter path to video file: ").strip().strip('"')
-        cap  = cv2.VideoCapture(path)
+        if not Path(path).is_file():
+            print("[ERROR] Choose an existing local video file.")
+            return None, None, None
+        cap = cv2.VideoCapture(path)
         if not cap.isOpened():
-            print(f"[ERROR] Cannot open video: {path}")
+            cap.release()
+            print("[ERROR] Cannot open video.")
             return None, None, None
         return cap, "video", None
 
     elif choice == "3":
         path  = input("Enter path to image file: ").strip().strip('"')
+        if not Path(path).is_file():
+            print("[ERROR] Choose an existing local image file.")
+            return None, None, None
         image = cv2.imread(path)
         if image is None:
-            print(f"[ERROR] Cannot load image: {path}")
+            print("[ERROR] Cannot load image.")
             return None, None, None
         return None, "image", image
 
@@ -130,39 +139,30 @@ def run_loop(cap, source_type, image, process_fn):
         None
     """
     paused = False
+    try:
+        if source_type == "image":
+            cv2.imshow("HCI Detection", process_fn(image.copy()))
+            while cv2.waitKey(30) & 0xFF != 27:
+                pass
+            return
 
-    if source_type == "image":
-        annotated = process_fn(image.copy())
-        cv2.imshow("HCI Detection", annotated)
-        print("Press ESC to return to menu.")
         while True:
-            key = cv2.waitKey(30) & 0xFF
+            if not paused:
+                ret, frame = cap.read()
+                if not ret:
+                    if source_type == "video":
+                        print("[INFO] Video ended.")
+                    break
+                cv2.imshow("HCI Detection", process_fn(frame))
+            key = cv2.waitKey(15 if paused else 1) & 0xFF
             if key == 27:
                 break
+            if key == 32 and source_type == "video":
+                paused = not paused
+    finally:
+        if cap is not None:
+            cap.release()
         cv2.destroyAllWindows()
-        return
-
-    while True:
-        if not paused:
-            ret, frame = cap.read()
-            if not ret:
-                if source_type == "video":
-                    print("[INFO] Video ended. Replaying...")
-                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                    continue
-                break
-
-            annotated = process_fn(frame)
-            cv2.imshow("HCI Detection", annotated)
-
-        key = cv2.waitKey(1) & 0xFF
-        if key == 27:          # ESC → return to menu
-            break
-        if key == 32:          # SPACE → toggle pause (video only)
-            paused = not paused
-
-    cap.release()
-    cv2.destroyAllWindows()
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -755,14 +755,20 @@ def main():
         if source_type == "video":
             print("[INFO] Press SPACE to pause / resume video.")
 
-        if mode == "1":
-            lips_detection_module(cap, source_type, image)
-        elif mode == "2":
-            eyes_detection_module(cap, source_type, image)
-        elif mode == "3":
-            face_detection_module(cap, source_type, image)
-        elif mode == "4":
-            hand_detection_module(cap, source_type, image)
+        try:
+            if mode == "1":
+                lips_detection_module(cap, source_type, image)
+            elif mode == "2":
+                eyes_detection_module(cap, source_type, image)
+            elif mode == "3":
+                face_detection_module(cap, source_type, image)
+            elif mode == "4":
+                hand_detection_module(cap, source_type, image)
+        finally:
+            if cap is not None and cap.isOpened():
+                cap.release()
+            cv2.destroyAllWindows()
+
 
 
 if __name__ == "__main__":

@@ -1,5 +1,9 @@
 # HCI Multi-Modal Human Detection System
 
+[Launch the synthetic gesture demo](https://bsse23-060.github.io/Multi-Modal-Human-Detection-System/)
+
+The hosted game reproduces the desktop hand-gesture label table using five manually selected finger states. It does not access cameras, upload media, detect people, or run computer vision models. The desktop project is academic coursework, not a validated medical or safety tool. Only use local media with consent from participants. Face/emotion labels are model estimates and must not be treated as ground truth.
+
 This project is an interactive Python application for Human Computer Interaction Assignment 4. It uses computer vision and machine learning libraries to detect facial, eye, lip, and hand activity from a webcam, video file, or image file.
 
 Main script:
@@ -58,7 +62,7 @@ requirements.txt
 Open PowerShell or terminal in the project folder:
 
 ```powershell
-cd "C:\Users\MUTASIM BILLAH\Desktop\HCI lectures\HCI A4"
+cd Multi-Modal-Human-Detection-System
 ```
 
 Create a virtual environment:
@@ -141,3 +145,6 @@ If TensorFlow prints warnings during startup, they are usually informational and
 - The first run may take longer because TensorFlow and DeepFace can initialize model files.
 - The application opens OpenCV windows separately from the terminal.
 - Keep the terminal open while using the detection modules.
+
+
+Videos now stop at end of file; ESC exits and SPACE pauses only video. The desktop requires its original Python 3.11/GUI/model dependencies and is not deployed on the web.
