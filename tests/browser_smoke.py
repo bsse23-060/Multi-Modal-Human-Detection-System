@@ -40,6 +40,18 @@ def run():
             page.locator('#restart').click()
             expect(page.locator('#score')).to_have_text('Score: 0')
             assert page.locator('input:checked').count()==0
+            page.locator('#tableAll').click()
+            expect(page.locator('#batchSummary')).to_contain_text('8 labeled of 32 patterns')
+            expect(page.locator('#results tr')).to_have_count(32)
+            page.locator('#patterns').fill('00000 00101 11111')
+            page.locator('#inspect').click()
+            expect(page.locator('#batchSummary')).to_contain_text('2 labeled of 3 patterns')
+            expect(page.locator('#results tr')).to_have_count(3)
+            expect(page.locator('#results tr').nth(1)).to_contain_text('Unlabelled')
+            page.locator('#patterns').fill('01x10')
+            page.locator('#inspect').click()
+            expect(page.locator('#batchError')).to_contain_text('five-bit patterns')
+            expect(page.locator('#results tr')).to_have_count(3)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert not errors, errors
             browser.close()
