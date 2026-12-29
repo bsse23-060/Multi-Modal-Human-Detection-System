@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import unittest
 from unittest.mock import MagicMock
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 source = ast.parse((ROOT/'hci_detection_SaramKhan.py').read_text(encoding='utf-8'))
@@ -28,6 +29,21 @@ class CaptureQuality(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             env['run_loop'](capture,'webcam',None,MagicMock(side_effect=RuntimeError()))
         capture.release.assert_called_once()
+    def test_native_finger_count_on_synthetic_landmarks(self):
+        env=namespace('count_fingers','_THUMB_TIP','_THUMB_IP','_FINGER_TIPS','_FINGER_PIPS')
+        for hand in ('Left','Right'):
+            for pattern in range(32):
+                expected=tuple(map(int,f'{pattern:05b}'))
+                landmarks=[SimpleNamespace(x=.5,y=.5) for _ in range(21)]
+                # A deliberately constructed geometry fixture, not camera frames.
+                landmarks[env['_THUMB_TIP']].x=.4 if (expected[0] and hand=='Right') or (not expected[0] and hand=='Left') else .6
+                for bit,tip,pip in zip(expected[1:],env['_FINGER_TIPS'],env['_FINGER_PIPS']):
+                    landmarks[pip].y=.5
+                    landmarks[tip].y=.3 if bit else .7
+                states,count=env['count_fingers'](SimpleNamespace(landmark=landmarks),hand)
+                self.assertEqual(states,expected)
+                self.assertEqual(count,sum(expected))
+
     def test_browser_gesture_parity(self):
         labels=namespace('_GESTURE_LABELS')['_GESTURE_LABELS']
         code="import {classify} from './docs/engine.mjs'; console.log(JSON.stringify(Array.from({length:32},(_,i)=>classify([...i.toString(2).padStart(5,'0')].map(Number)))))"

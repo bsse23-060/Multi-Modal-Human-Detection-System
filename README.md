@@ -154,3 +154,5 @@ Videos now stop at end of file; ESC exits and SPACE pauses only video. The deskt
 The matching game includes all eight recognized gesture labels and avoids consecutive duplicate targets; restart clears the synthetic state. Unit checks cover the complete lookup and target selection. Actual camera accuracy and hardware-dependent inference remain local validation tasks, not claims about this browser demo.
 
 Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.
+
+The hosted rule-table explorer accepts up to 100 five-bit patterns in Thumb, Index, Middle, Ring, Pinky order. It distinguishes explicitly labelled from unlabelled states and can evaluate all 32 possible combinations (8 have named labels). Invalid input leaves the previous valid results intact. The added test checks the original desktop finger-state formula using synthetic landmark geometry for both handedness labels and all 32 states; this is not evidence of webcam or model accuracy. The desktop assignment source is unchanged.
