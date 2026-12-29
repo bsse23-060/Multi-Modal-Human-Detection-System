@@ -1,4 +1,4 @@
-import {classify,nextTarget,inspectBatch,allPatterns} from './engine.mjs';
+import {classify,nextTarget,inspectBatch,allPatterns,inspectFrame,exampleFrame} from './engine.mjs';
 const $=id=>document.getElementById(id);
 const checks=[...document.querySelectorAll('[data-i]')];
 let target='', score=0;
@@ -22,3 +22,16 @@ function batch(){
 $('inspect').onclick=batch;
 $('tableAll').onclick=()=>{$('patterns').value=allPatterns();batch()};
 update();next();
+function showFrame() {
+  const result=$('frameResult');
+  try {
+    const {pattern,count,label}=inspectFrame($('frame').value,$('hand').value);
+    result.textContent=pattern+' · '+count+(count===1?' finger':' fingers')+' · '+(label??'Unlabelled');
+    $('frameError').textContent='';
+  } catch (error) { result.textContent=''; $('frameError').textContent=error.message; }
+}
+function invalidateFrame(){ $('frameResult').textContent=''; $('frameError').textContent=''; }
+$('frame').oninput=invalidateFrame;
+$('hand').onchange=invalidateFrame;
+$('readFrame').onclick=showFrame;
+$('exampleFrame').onclick=()=>{ $('frame').value=exampleFrame; $('hand').value='Right'; showFrame(); };

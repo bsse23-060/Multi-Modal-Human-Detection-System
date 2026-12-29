@@ -21,3 +21,9 @@ jobs:
       - run: node --check docs/engine.mjs
       - run: node --test tests/engine.test.mjs
       - run: python -m unittest discover -s tests
+      - name: Install isolated browser smoke dependencies
+        run: python -m pip install 'playwright>=1.51,<2'
+      - name: Exercise mobile page including landmark inspection
+        env:
+          PLAYWRIGHT_CHANNEL: chrome
+        run: python tests/browser_smoke.py

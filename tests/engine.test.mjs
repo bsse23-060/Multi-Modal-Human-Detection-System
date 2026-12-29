@@ -21,3 +21,21 @@ test('all 32 patterns cover exactly eight recognized labels and no classificatio
  assert.equal(inspectBatch('00101')[0].label,null);
  for(const x of ['','1002','011002','011xx',Array(101).fill('00000').join(' ')])assert.throws(()=>inspectBatch(x),TypeError);
 });
+
+import {inspectFrame,exampleFrame} from '../docs/engine.mjs';
+test('normalized frame: example, mirrored left hand, tied joints and malformed coordinates',()=>{
+  const points=JSON.parse(exampleFrame);
+  assert.deepEqual(inspectFrame(exampleFrame,'Right'),{pattern:'01100',count:2,label:'Peace'});
+  assert.equal(inspectFrame(JSON.stringify(points.map(p=>({x:1-p.x,y:p.y}))),'Left').label,'Peace');
+  for (const hand of ['Left','Right']) {
+    assert.equal(inspectFrame(JSON.stringify(Array(21).fill({x:.5,y:.5})),hand).label,'Fist');
+  }
+  for (const bad of [null, {x:'0.5',y:0}, {x:0,y:1.01}, {x:-.01,y:0}, {x:0}]) {
+    const broken=points.slice(); broken[20]=bad;
+    assert.throws(()=>inspectFrame(JSON.stringify(broken),'Right'),/Point 20/);
+  }
+  for(const bad of ['null','{','[]',JSON.stringify(points.slice(1)),JSON.stringify([...points,points[0]]),' '.repeat(16001)]) {
+    assert.throws(()=>inspectFrame(bad,'Left'),TypeError);
+  }
+  assert.throws(()=>inspectFrame(exampleFrame,'unknown'),/Left or Right/);
+});

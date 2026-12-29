@@ -2,7 +2,7 @@
 
 [Launch the synthetic gesture demo](https://bsse23-060.github.io/Multi-Modal-Human-Detection-System/)
 
-The hosted game reproduces the desktop hand-gesture label table using five manually selected finger states. It does not access cameras, upload media, detect people, or run computer vision models. The desktop project is academic coursework, not a validated medical or safety tool. Only use local media with consent from participants. Face/emotion labels are model estimates and must not be treated as ground truth.
+The hosted game reproduces the desktop hand-gesture label table using five manually selected finger states or a pasted frame of precomputed hand landmarks. It does not access cameras, upload media, detect people, or run computer vision models. The desktop project is academic coursework, not a validated medical or safety tool. Only use local media with consent from participants. Face/emotion labels are model estimates and must not be treated as ground truth.
 
 This project is an interactive Python application for Human Computer Interaction Assignment 4. It uses computer vision and machine learning libraries to detect facial, eye, lip, and hand activity from a webcam, video file, or image file.
 
@@ -156,3 +156,7 @@ The matching game includes all eight recognized gesture labels and avoids consec
 Optional mobile-browser regression: install Playwright with python -m pip install playwright and python -m playwright install chromium, then run python tests/browser_smoke.py.
 
 The hosted rule-table explorer accepts up to 100 five-bit patterns in Thumb, Index, Middle, Ring, Pinky order. It distinguishes explicitly labelled from unlabelled states and can evaluate all 32 possible combinations (8 have named labels). Invalid input leaves the previous valid results intact. The added test checks the original desktop finger-state formula using synthetic landmark geometry for both handedness labels and all 32 states; this is not evidence of webcam or model accuracy. The desktop assignment source is unchanged.
+
+### Inspect precomputed hand landmarks
+
+Open the [live demo](https://bsse23-060.github.io/Multi-Modal-Human-Detection-System/), choose **Try a synthetic peace sign**, or paste a single 21-point hand in MediaPipe order (JSON objects with normalized numeric `x` and `y`). Select the reported handedness, then **Inspect frame** to see the five finger states, count and label. Depth is ignored. Inputs are processed only in memory in the browser. This compares coordinates, not images; rotation, cropping/out-of-range points and incorrect handedness limit its usefulness. No camera accuracy is claimed.

@@ -22,6 +22,8 @@ def run():
             launch = {'headless': True}
             if os.getenv('PLAYWRIGHT_CHANNEL'):
                 launch['channel'] = os.environ['PLAYWRIGHT_CHANNEL']
+            if os.getenv('PLAYWRIGHT_EXECUTABLE'):
+                launch['executable_path'] = os.environ['PLAYWRIGHT_EXECUTABLE']
             browser = p.chromium.launch(**launch)
             page = browser.new_page(viewport={'width': 390, 'height': 844})
             errors = []
@@ -52,6 +54,19 @@ def run():
             page.locator('#inspect').click()
             expect(page.locator('#batchError')).to_contain_text('five-bit patterns')
             expect(page.locator('#results tr')).to_have_count(3)
+            page.get_by_role('button',name='Try a synthetic peace sign').click()
+            expect(page.locator('#frameResult')).to_have_text('01100 · 2 fingers · Peace')
+            page.locator('#hand').select_option('Left')
+            expect(page.locator('#frameResult')).to_be_empty()
+            page.get_by_role('button',name='Inspect frame').click()
+            expect(page.locator('#frameResult')).to_contain_text('11100 · 3 fingers · Unlabelled')
+            page.locator('#frame').fill('[]')
+            page.locator('#readFrame').click()
+            expect(page.locator('#frameError')).to_contain_text('exactly 21')
+            expect(page.locator('#frameResult')).to_be_empty()
+            page.locator('#exampleFrame').click()
+            expect(page.locator('#frameError')).to_be_empty()
+            expect(page.locator('#frameResult')).to_contain_text('Peace')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert not errors, errors
             browser.close()

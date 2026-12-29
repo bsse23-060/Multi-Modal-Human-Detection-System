@@ -31,6 +31,8 @@ class CaptureQuality(unittest.TestCase):
         capture.release.assert_called_once()
     def test_native_finger_count_on_synthetic_landmarks(self):
         env=namespace('count_fingers','_THUMB_TIP','_THUMB_IP','_FINGER_TIPS','_FINGER_PIPS')
+        fixtures=[]
+        expected_results=[]
         for hand in ('Left','Right'):
             for pattern in range(32):
                 expected=tuple(map(int,f'{pattern:05b}'))
@@ -43,6 +45,18 @@ class CaptureQuality(unittest.TestCase):
                 states,count=env['count_fingers'](SimpleNamespace(landmark=landmarks),hand)
                 self.assertEqual(states,expected)
                 self.assertEqual(count,sum(expected))
+                fixtures.append([hand,[{'x':p.x,'y':p.y} for p in landmarks]])
+                expected_results.append([''.join(map(str,states)),count])
+        script="""import {inspectFrame} from './docs/engine.mjs';
+        import {readFileSync} from 'node:fs';
+        const fixtures=JSON.parse(readFileSync(0,'utf8'));
+        console.log(JSON.stringify(fixtures.map(([hand,pts])=>{
+          const {pattern,count}=inspectFrame(JSON.stringify(pts),hand); return [pattern,count];
+        })))"""
+        browser=json.loads(subprocess.check_output(['node','--input-type=module','-e',script],
+                           cwd=ROOT,input=json.dumps(fixtures),text=True))
+        self.assertEqual(browser,expected_results)
+
 
     def test_browser_gesture_parity(self):
         labels=namespace('_GESTURE_LABELS')['_GESTURE_LABELS']
